@@ -7,5 +7,5 @@ window.APP_CONFIG = {
   googleSignIn: false,    // set true after enabling the Google provider in Supabase Auth
   siteName: "Husband's case academy",
   contactEmail: '',       // shown on the privacy page for data requests and corrections
-  repoUrl: ''             // e.g. 'https://github.com/<you>/husbands-case-academy'
+  repoUrl: 'https://github.com/Mohan-SDET-QA/husbands-case-academy'             // e.g. 'https://github.com/<you>/husbands-case-academy'
 };
