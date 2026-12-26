@@ -11,7 +11,7 @@
 <meta property="og:title" content="Husband's case academy">
 <meta property="og:description" content="A free self-paced course for husbands in India representing themselves in divorce, maintenance, DV, 498A/BNS 85 and custody cases. Lessons, quizzes, a deadline calculator and links to the official bare Acts.">
 <link rel="stylesheet" href="css/styles.css">
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="js/stack.js"></script>
 </head>
 <body>
 <div class="app">
@@ -33,6 +33,7 @@
         <div class="results" id="res"></div>
       </div>
       <span class="kbd">/ to search</span>
+      <a class="acct" id="acct" href="#account">Sign in</a>
     </div>
     <div class="view" id="view"></div>
   </main>
@@ -41,7 +42,29 @@
 
 <script src="js/links.js"></script>
 <script src="js/course.js"></script>
+<script src="js/modules/00-start.js"></script>
+<script src="js/modules/01-right.js"></script>
+<script src="js/modules/02-court.js"></script>
+<script src="js/modules/03-map.js"></script>
+<script src="js/modules/04-roadmaps.js"></script>
+<script src="js/modules/05-interim.js"></script>
+<script src="js/modules/06-drafting.js"></script>
+<script src="js/modules/07-evidence.js"></script>
+<script src="js/modules/08-scenarios.js"></script>
+<script src="js/modules/09-settle.js"></script>
+<script src="js/modules/10-fast.js"></script>
+<script src="js/modules/11-fathers.js"></script>
+<script src="js/modules/12-casefiles.js"></script>
+<script src="js/modules/13-routine.js"></script>
+<script src="js/modules/14-glossary.js"></script>
+<script src="js/modules/15-checklists.js"></script>
 <script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase-2.120.1.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/tracker.js"></script>
+<script src="js/community.js"></script>
+<script src="js/pages.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+supabase/
+docs/
+.github/
+node_modules/

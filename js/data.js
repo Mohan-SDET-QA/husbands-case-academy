@@ -16,6 +16,9 @@ const EVENTS = [
 ];
 
 const SIT = [
+ ['My case has been dragging for years','fast/clock'],
+ ['My children are being kept from me or turned against me','fathers/alienation'],
+ ['I want to see a full case worked through','casefiles/rahul'],
  ['I received a divorce, RCR or judicial separation petition','roadmaps/defend'],
  ['I received a maintenance application (s.144 BNSS / s.125 CrPC / s.24 HMA)','roadmaps/maint'],
  ['I received a DV Act notice','roadmaps/dv'],
@@ -25,7 +28,18 @@ const SIT = [
  ['I can\'t see my children','roadmaps/custody'],
  ['She asked to transfer the case to her city','roadmaps/transfer'],
  ['A decree was passed without me','interim/restore'],
- ['I lost and want to appeal','settle/appeal']
+ ['I lost and want to appeal','settle/appeal'],
+ ['A women\'s cell or police station called me for "counselling"','scenarios/police'],
+ ['Police gave me a notice to appear (s.35(3) BNSS / 41A)','scenarios/police'],
+ ['I got a lawyer\'s notice from her side','drafting/notice'],
+ ['She is demanding maintenance in several cases at once','scenarios/maint'],
+ ['There is a visitation order but she is not following it','scenarios/custody'],
+ ['She wants to move abroad or to another city with our child','scenarios/custody'],
+ ['She withdrew consent before the second motion','scenarios/divorce'],
+ ['My evidence or cross-examination date is coming up','evidence/face'],
+ ['She is posting about me or the case online','scenarios/tactics'],
+ ['We are close to settling','settle/mou'],
+ ['I live abroad and cases are filed in India','roadmaps/nri']
 ];
 
 const ACTS = [

@@ -1,0 +1,8 @@
+{
+  "name": "case-academy-db-tests",
+  "private": true,
+  "type": "module",
+  "description": "Checks the row level security rules in ../schema.sql using PGlite (Postgres in WebAssembly). No Supabase account needed.",
+  "scripts": { "test": "node rls.test.mjs ../schema.sql" },
+  "devDependencies": { "@electric-sql/pglite": "^0.2.0" }
+}

@@ -3,7 +3,7 @@
 const KEY = 'pip-academy-v1';
 let S = {done:[], quiz:{}, ck:{}, act:'All', last:''};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} pushProgress(); };
 
 const ALL = MODS.flatMap(m => m.lessons.map(l => m.id + '/' + l.id));
 const modDone = m => m.lessons.filter(l => S.done.includes(m.id + '/' + l.id)).length;
@@ -12,10 +12,19 @@ const nextLesson = () => ALL.find(x => !S.done.includes(x)) || ALL[0];
 const findL = key => { const [mi, li] = key.split('/'); const m = MODS.find(x => x.id === mi); return m && {m, l: m.lessons.find(x => x.id === li)}; };
 
 /* ---------- special bodies ---------- */
-const scenHTML = () => SCEN.map((s, i) => `<details class="acc"><summary>${i + 1}. ${s[0]}</summary><div class="in"><p>${s[1]}</p></div></details>`).join('');
+const scenItem = (x, i) => `<details class="acc sc"><summary><span class="n">${i + 1}</span>${x.s}</summary><div class="in">
+  ${x.why ? `<p class="why"><b>What is going on</b>${x.why}</p>` : ''}
+  ${x.do ? `<h4>Do this</h4><ol>${x.do.map(d => `<li>${d}</li>`).join('')}</ol>` : ''}
+  ${x.say ? `<h4>What to say</h4><blockquote class="say">${x.say}</blockquote>` : ''}
+  ${x.file ? `<h4>What to file</h4><p>${x.file}</p>` : ''}
+  ${x.time ? `<p class="time"><b>Time limit</b>${x.time}</p>` : ''}
+  ${x.avoid ? `<h4>Avoid</h4><ul class="avoid">${x.avoid.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+  ${x.see ? `<p class="see">Go deeper: <a href="#m/${x.see}">${label(x.see)}</a></p>` : ''}
+</div></details>`;
+const scenHTML = g => (SCEN[g] || []).map(scenItem).join('');
 const glossHTML = f => GLOSS.filter(g => !f || (g[0] + ' ' + g[1]).toLowerCase().includes(f)).map(g => `<div class="term"><b>${g[0]}</b><span>${g[1]}</span></div>`).join('') || '<p>No term matches.</p>';
 const checkHTML = () => CHECKS.map(c => `<h2>${c[0]}</h2><ul class="cl">${c[2].map((x, i) => `<li><label><input type="checkbox" data-ck="${c[1]}-${i}" ${S.ck[c[1] + '-' + i] ? 'checked' : ''}><span>${x}</span></label></li>`).join('')}</ul>`).join('');
-const body = l => l.b === '__SCEN__' ? scenHTML()
+const body = l => /^__SCEN:\w+__$/.test(l.b) ? scenHTML(l.b.slice(7, -2))
   : l.b === '__GLOSS__' ? `<div class="field" style="max-width:420px"><label for="gf">Filter terms</label><input id="gf" type="search" placeholder="e.g. bail, decree"></div><div class="gl" id="gl">${glossHTML('')}</div>`
   : l.b === '__CHECK__' ? checkHTML() : l.b;
 
@@ -82,10 +91,13 @@ function vLesson(m, l) {
   return `<div class="page"><div class="lesson"><article>
   <div class="crumb"><a href="#home">Dashboard</a> / <a href="#m/${m.id}">Module ${i} · ${m.title}</a></div>
   <h1>${l.t}</h1><p style="color:var(--muted);font-size:14px">${l.m} min read</p>
+  ${reviewBadge(key)}
   ${body(l)}
   ${l.k && l.k.length ? `<div class="takes"><h3>Key takeaways</h3><ul>${l.k.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
   <div class="lnav">${pv ? `<a class="btn" href="#m/${pv}">← ${label(pv)}</a>` : '<span></span>'}
   <div class="r"><button class="btn ${y ? '' : 'pri'}" data-done="${key}">${y ? 'Completed ✓' : 'Mark complete'}</button>${nx ? `<a class="btn acc" href="#m/${nx}" data-next="${key}">Next →</a>` : ''}</div></div>
+  <p class="fbk">Found an error or something out of date? <a href="#feedback/${key}">Suggest a correction</a></p>
+  ${reviewerPanel(key)}
   </article>
   <div class="toc"><h4>Module ${i} · ${m.title}</h4>${m.lessons.map(x => `<a href="#m/${m.id}/${x.id}" class="${x === l ? 'on' : ''}"><span class="c">${S.done.includes(m.id + '/' + x.id) ? '✓' : ''}</span>${x.t}</a>`).join('')}${m.quiz.length ? `<a href="#m/${m.id}/quiz"><span class="c">${S.quiz[m.id] != null ? '✓' : ''}</span>Module quiz</a>` : ''}</div>
   </div></div>`;
@@ -149,11 +161,26 @@ function drawSide(cur) {
   const it = (h, n, t, extra) => `<a href="#${h}" class="${cur === h ? 'on' : ''}"><span class="n">${n}</span>${t}${extra || ''}</a>`;
   nav.innerHTML = `<h4>Learn</h4>${it('home', '', 'Dashboard')}` +
     MODS.map((m, i) => { const d = modDone(m), n = m.lessons.length; return it('m/' + m.id, i, m.title, `<span class="dot ${d === n ? 'full' : d ? 'half' : ''}"></span>`); }).join('') +
-    `<h4>Toolkit</h4>${it('tools', '', 'Tools')}${it('library', '', 'Bare Acts library')}${it('checklists', '', 'Checklists')}${it('glossary', '', 'Glossary')}`;
+    `<h4>My case</h4>${it('case', '', 'Case tracker')}${it('account', '', ME.user ? 'Account' : CLOUD_ON ? 'Sign in' : 'Account')}` +
+    `<h4>Community</h4>${it('forum', '', 'Discussions')}${isStaff('reviewer', 'moderator', 'admin') ? it('review', '', 'Review queue') : ''}${isStaff('moderator', 'admin') ? it('admin', '', isStaff('admin') ? 'Admin' : 'Moderation') : ''}${it('about', '', 'About and contribute')}` +
+    `<h4>Toolkit</h4>${it('tools', '', 'Tools')}${it('library', '', 'Bare Acts library')}${it('checklists', '', 'Checklists')}${it('glossary', '', 'Glossary')}` +
+    `<div class="legal"><a href="#privacy">Privacy</a> · <a href="#guidelines">Community guidelines</a></div>`;
 }
-function route() {
+let routeSeq = 0, lastHash = '';
+async function route() {
   let h = location.hash.slice(1) || 'home', cur = h, html;
-  if (h.startsWith('tools')) { html = vTools(); cur = 'tools'; }
+  const seq = ++routeSeq;
+  if (h !== lastHash) { trEdit = null; lastHash = h; }
+  if (h === 'case' || h.startsWith('case/')) { html = vCase(h); cur = 'case'; }
+  else if (h === 'forum' || h.startsWith('forum/')) { html = vForum(h); cur = 'forum'; }
+  else if (h.startsWith('feedback/')) { html = vFeedback(h.slice(9)); cur = 'm/' + h.split('/')[1]; }
+  else if (h === 'review') html = vReview();
+  else if (h === 'admin') html = vAdmin();
+  else if (h === 'account') html = vAccount();
+  else if (h === 'privacy') html = vPrivacy();
+  else if (h === 'guidelines') html = vGuidelines();
+  else if (h === 'about') html = vAbout();
+  else if (h.startsWith('tools')) { html = vTools(); cur = 'tools'; }
   else if (h === 'library') html = vLibrary();
   else if (h === 'checklists') { html = vLesson(MODS.find(m => m.id === 'checklists'), MODS.find(m => m.id === 'checklists').lessons[0]); cur = 'm/checklists'; }
   else if (h === 'glossary') { html = vLesson(MODS.find(m => m.id === 'glossary'), MODS.find(m => m.id === 'glossary').lessons[0]); cur = 'm/glossary'; }
@@ -165,6 +192,11 @@ function route() {
     else if (li && m.lessons.find(x => x.id === li)) { html = vLesson(m, m.lessons.find(x => x.id === li)); S.last = mi + '/' + li; save(); }
     else html = vModule(m);
   } else { html = vHome(); cur = 'home'; }
+  if (html && typeof html.then === 'function') {
+    view.innerHTML = '<div class="page"><p class="sub">Loading…</p></div>';
+    try { html = await html; } catch (er) { html = `<div class="page narrow"><h1>Something went wrong</h1><p>${hx(errMsg(er))}</p><p><a class="btn" href="#home">Back to the dashboard</a></p></div>`; }
+    if (seq !== routeSeq) return;
+  }
   view.innerHTML = html;
   view.querySelectorAll('[data-ck]').forEach(c => { c.checked = !!S.ck[c.dataset.ck]; });
   drawSide(cur);
@@ -186,7 +218,7 @@ function calc() {
 
 /* ---------- events ---------- */
 const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1800); };
-view.addEventListener('click', e => {
+view.addEventListener('click', async e => {
   const d = e.target.closest('[data-done]');
   if (d) { const k = d.dataset.done; S.done = S.done.includes(k) ? S.done.filter(x => x !== k) : [...S.done, k]; save(); route(); toast(S.done.includes(k) ? 'Lesson marked complete' : 'Marked as not complete'); return; }
   const nx = e.target.closest('[data-next]');
@@ -197,6 +229,7 @@ view.addEventListener('click', e => {
   if (f) { S.act = f.dataset.f; save(); document.getElementById('actlist').innerHTML = actsHTML(); document.querySelectorAll('#flt button').forEach(b => b.classList.toggle('on', b === f)); }
   const cp = e.target.closest('[data-copy]');
   if (cp) { const txt = document.getElementById(cp.dataset.copy).textContent; navigator.clipboard?.writeText(txt).then(() => toast('Copied'), () => toast('Copy blocked — select the text instead')); }
+  if (e.target.closest('button')) await trackerClick(e) || await communityClick(e) || await accountClick(e);
 });
 view.addEventListener('input', e => {
   if (e.target.id === 'lk') document.getElementById('lkout').innerHTML = mapRows(findMap(e.target.value));
@@ -207,9 +240,9 @@ view.addEventListener('change', e => {
   const k = e.target.dataset.ck;
   if (k) { S.ck[k] = e.target.checked; save(); }
 });
-view.addEventListener('submit', e => {
-  if (e.target.id !== 'quiz') return;
-  e.preventDefault();
+view.addEventListener('submit', async e => {
+  e.preventDefault(); // every form in the app is handled in script
+  if (e.target.id !== 'quiz') { await trackerSubmit(e) || await communitySubmit(e) || await accountSubmit(e); return; }
   const m = MODS.find(x => x.id === e.target.dataset.mod); let sc = 0;
   m.quiz.forEach((q, n) => {
     const box = document.getElementById('q' + n), pick = box.querySelector('input:checked');
@@ -231,7 +264,6 @@ MODS.forEach(m => m.lessons.forEach(l => {
   d.querySelectorAll('p,li,tr,summary,.term,h3,pre').forEach(el => { const t = strip(el.innerHTML); if (t.length > 10) IDX.push({h:'m/' + m.id + '/' + l.id, p:m.title + ' · ' + l.t, t}); });
   IDX.push({h:'m/' + m.id + '/' + l.id, p:m.title, t:l.t});
 }));
-SCEN.forEach(s => IDX.push({h:'m/scenarios/sc', p:'Courtroom scenarios', t:s[0] + ' — ' + s[1]}));
 ACTS.forEach(x => IDX.push({h:'library', p:'Bare Acts library', t:x[0] + ' — ' + x[1]}));
 const q = document.getElementById('q'), res = document.getElementById('res');
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -259,3 +291,4 @@ document.addEventListener('click', e => { if (!e.target.closest('.search')) res.
 document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } });
 
 route();
+bootCloud(() => route());
